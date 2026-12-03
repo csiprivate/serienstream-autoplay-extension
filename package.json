@@ -1,0 +1,11 @@
+{
+  "name": "serienstream-autoplay-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome Manifest V3 extension for automatic next-episode playback, IntroDB skipping, and persistent Picture-in-Picture on serienstream.to, s.to, and aniworld.to.",
+  "license": "MIT",
+  "scripts": {
+    "check": "node -e \"JSON.parse(require('fs').readFileSync('manifest.json','utf8'))\" && node --check shared/defaults.js && node --check background.js && node --check content/host.js && node --check content/player_frame.js && node --check popup/popup.js",
+    "test": "node tests/logic.test.js"
+  }
+}
