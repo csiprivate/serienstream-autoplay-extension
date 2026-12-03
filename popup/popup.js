@@ -82,7 +82,7 @@
     if (!ep) return '';
     if (ep.segments) {
       if (ep.segments.noIntro && !ep.segments.intro && !ep.segments.recap && !ep.segments.outro) {
-        return 'IntroDB: Kein Intro in dieser Folge';
+        return 'IntroDB: No intro for this episode';
       }
       const parts = [];
       if (ep.segments.intro) {
@@ -92,21 +92,21 @@
       }
       if (ep.segments.recap) {
         parts.push(
-          `Rückblick ${SS.formatTimeMMSS(ep.segments.recap.start)}–${SS.formatTimeMMSS(ep.segments.recap.end)}`
+          `Recap ${SS.formatTimeMMSS(ep.segments.recap.start)}–${SS.formatTimeMMSS(ep.segments.recap.end)}`
         );
       }
       if (ep.segments.outro) {
-        parts.push(`Abspann ab ${SS.formatTimeMMSS(ep.segments.outro.start)}`);
+        parts.push(`Outro from ${SS.formatTimeMMSS(ep.segments.outro.start)}`);
       }
       if (parts.length > 0) {
         return `IntroDB: ${parts.join(' · ')}`;
       }
     }
     if (ep.introDbStatus === 'loading') {
-      return 'IntroDB: Suche Zeitstempel…';
+      return 'IntroDB: Looking up timestamps…';
     }
     if (Number.isFinite(ep.season) && Number.isFinite(ep.episode)) {
-      return 'IntroDB: Keine Zeitstempel (nutze Auto-Intro-Skip oder +85s)';
+      return 'IntroDB: No timestamps (using fallback skip or +85s)';
     }
     return '';
   }
@@ -114,8 +114,8 @@
   function renderTabStatus(stateResp) {
     if (!stateResp || !stateResp.supported) {
       els.statusDot.className = 'status-dot';
-      els.statusText.textContent = 'Nicht auf einer unterstützten Seite';
-      els.episodeMeta.textContent = 'Öffne eine Folge auf serienstream.to (oder füge unten eine Domain hinzu).';
+      els.statusText.textContent = 'Not on a supported site';
+      els.episodeMeta.textContent = 'Open an episode on serienstream.to (or add a domain below).';
       els.introdbMeta.textContent = '';
       els.quickActions.hidden = true;
       return;
@@ -123,12 +123,12 @@
 
     if (!currentSettings.enabled) {
       els.statusDot.className = 'status-dot paused';
-      els.statusText.textContent = 'Pausiert (Deaktiviert)';
+      els.statusText.textContent = 'Paused (Disabled)';
     } else {
       els.statusDot.className = 'status-dot active';
       els.statusText.textContent = stateResp.controlledViaPiP
-        ? 'Aktiv (PiP-Binge)'
-        : 'Aktiv auf dieser Seite';
+        ? 'Active (PiP-Binge)'
+        : 'Active on this page';
     }
 
     const ep = stateResp.tabState ? stateResp.tabState.episodeInfo : null;
@@ -138,14 +138,14 @@
           ? `S${String(ep.season).padStart(2, '0')}E${String(ep.episode).padStart(2, '0')}`
           : '';
       const nextPart = ep.nextEpisodeUrl
-        ? ` → ${ep.nextLabel || 'Nächste Folge'}`
-        : ' (Keine nächste Folge erkannt)';
+        ? ` → ${ep.nextLabel || 'Next Episode'}`
+        : ' (No next episode detected)';
       els.episodeMeta.textContent = `${ep.seriesTitle} ${currentPart}${nextPart}`.trim();
       els.introdbMeta.textContent = formatIntroDbSummary(ep);
       els.quickActions.hidden = false;
       els.btnNextEpisode.disabled = !ep.nextEpisodeUrl;
     } else {
-      els.episodeMeta.textContent = 'Serien-Seite erkannt – wähle eine Episode aus.';
+      els.episodeMeta.textContent = 'Series page detected – select an episode.';
       els.introdbMeta.textContent = '';
       els.quickActions.hidden = true;
     }

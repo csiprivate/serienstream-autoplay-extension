@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +16,7 @@
           <p class="subtitle">serienstream.to · s.to · aniworld.to</p>
         </div>
       </div>
-      <label class="switch" title="Erweiterung ein-/ausschalten">
+      <label class="switch" title="Enable/disable extension">
         <input type="checkbox" id="enabled" />
         <span class="slider"></span>
       </label>
@@ -25,25 +25,25 @@
     <section class="status-card" id="status-card">
       <div class="status-row">
         <span class="status-dot" id="status-dot"></span>
-        <span class="status-text" id="status-text">Prüfe aktiven Tab…</span>
+        <span class="status-text" id="status-text">Checking active tab…</span>
       </div>
       <div class="episode-meta" id="episode-meta"></div>
       <div class="introdb-meta" id="introdb-meta"></div>
       <div class="quick-actions" id="quick-actions" hidden>
-        <button type="button" class="btn-action primary" id="btn-next-episode">Nächste Folge</button>
+        <button type="button" class="btn-action primary" id="btn-next-episode">Next Episode</button>
         <button type="button" class="btn-action" id="btn-pip-binge">PiP-Binge</button>
-        <button type="button" class="btn-action" id="btn-toggle-theater">Kino-Modus</button>
+        <button type="button" class="btn-action" id="btn-toggle-theater">Theater Mode</button>
         <button type="button" class="btn-action" id="btn-skip-intro">+85s Intro</button>
       </div>
     </section>
 
     <section class="group">
-      <h2 class="group-title">Wiedergabe</h2>
+      <h2 class="group-title">Playback</h2>
 
       <div class="toggle-row">
         <div>
-          <div class="row-label">Automatisch nächste Folge</div>
-          <div class="row-hint">Lädt am Ende automatisch die nächste Episode</div>
+          <div class="row-label">Auto next episode</div>
+          <div class="row-hint">Automatically loads the next episode at the end</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="autoNext" />
@@ -53,8 +53,8 @@
 
       <div class="toggle-row">
         <div>
-          <div class="row-label">Video automatisch starten</div>
-          <div class="row-hint">Wählt Hoster/Sprache und drückt automatisch Play</div>
+          <div class="row-label">Auto-play video</div>
+          <div class="row-hint">Selects hoster/language and starts playback</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="autoPlay" />
@@ -64,8 +64,8 @@
 
       <div class="toggle-row">
         <div>
-          <div class="row-label">Bild-in-Bild automatisch (PiP)</div>
-          <div class="row-hint">Auto-PiP &amp; „PiP-Binge“-Button für nahtlose Folgenwechsel</div>
+          <div class="row-label">Picture-in-Picture (PiP)</div>
+          <div class="row-hint">Auto-PiP &amp; PiP-Binge button across episodes</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="autoPiP" />
@@ -75,8 +75,8 @@
 
       <div class="toggle-row">
         <div>
-          <div class="row-label">Kino-Modus (Auto-Vollbild)</div>
-          <div class="row-hint">Füllt das Fenster; Tipp: F11 für echtes Vollbild</div>
+          <div class="row-label">Theater Mode</div>
+          <div class="row-hint">Fills the browser window; pair with F11 for fullscreen</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="theaterMode" />
@@ -86,8 +86,8 @@
 
       <div class="toggle-row">
         <div>
-          <div class="row-label">Intro &amp; Rückblick überspringen</div>
-          <div class="row-hint">Automatisch via IntroDB-Zeitstempel + Skip-Buttons</div>
+          <div class="row-label">Skip intro &amp; recap</div>
+          <div class="row-hint">Automatic via IntroDB timestamps + skip buttons</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="skipIntroCombined" />
@@ -97,8 +97,8 @@
 
       <div class="toggle-row">
         <div>
-          <div class="row-label">„Schaust du noch?“ bestätigen</div>
-          <div class="row-hint">Bestätigt Inaktivitäts-Abfragen automatisch</div>
+          <div class="row-label">Confirm “Are you still watching?”</div>
+          <div class="row-hint">Automatically dismisses inactivity prompts</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="confirmStillWatching" />
@@ -108,38 +108,38 @@
     </section>
 
     <section class="group">
-      <h2 class="group-title">Feineinstellungen</h2>
+      <h2 class="group-title">Settings</h2>
 
       <div class="field-grid">
         <label class="field">
-          <span>Countdown vor Wechsel</span>
+          <span>Transition countdown</span>
           <select id="countdownSeconds">
-            <option value="0">0s (Sofort)</option>
-            <option value="3">3 Sekunden</option>
-            <option value="5">5 Sekunden</option>
-            <option value="10">10 Sekunden</option>
+            <option value="0">0s (Instant)</option>
+            <option value="3">3 seconds</option>
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
           </select>
         </label>
 
         <label class="field">
-          <span>Abspann-Offset (Sek.)</span>
+          <span>Outro offset (sec)</span>
           <input type="number" id="outroSkipSeconds" min="0" max="300" step="5" />
         </label>
 
         <label class="field">
-          <span>Intro-Sprungtaste (Sek.)</span>
+          <span>Manual intro skip (sec)</span>
           <input type="number" id="introSkipStepSeconds" min="10" max="180" step="5" />
         </label>
 
         <label class="field">
-          <span>Auto-Intro-Skip (0 = Aus)</span>
+          <span>Fallback intro skip (0 = Off)</span>
           <input type="number" id="autoSkipIntroSeconds" min="0" max="180" step="5" />
         </label>
 
         <label class="field">
-          <span>Bevorzugter Hoster</span>
+          <span>Preferred hoster</span>
           <select id="preferredHoster">
-            <option value="auto">Automatisch (Letzter)</option>
+            <option value="auto">Auto (Last used)</option>
             <option value="voe">VOE</option>
             <option value="vidoza">Vidoza</option>
             <option value="vidmoly">Vidmoly</option>
@@ -150,29 +150,29 @@
         </label>
 
         <label class="field">
-          <span>Bevorzugte Sprache</span>
+          <span>Preferred language</span>
           <select id="preferredLanguage">
-            <option value="auto">Automatisch (Letzte)</option>
-            <option value="de">Deutsch</option>
-            <option value="en">Englisch</option>
-            <option value="desub">Deutsch Untertitel</option>
+            <option value="auto">Auto (Last used)</option>
+            <option value="de">German</option>
+            <option value="en">English</option>
+            <option value="desub">German Subtitles</option>
           </select>
         </label>
 
         <label class="field">
-          <span>Binge-Limit (0 = ∞)</span>
+          <span>Binge limit (0 = ∞)</span>
           <input type="number" id="bingeLimit" min="0" max="50" step="1" />
         </label>
 
         <label class="field full">
-          <span>Zusätzliche Domains (kommagetrennt)</span>
-          <input type="text" id="customDomains" placeholder="z. B. serien.sx, aniworld.to" />
+          <span>Extra domains (comma-separated)</span>
+          <input type="text" id="customDomains" placeholder="e.g. serien.sx, aniworld.to" />
         </label>
       </div>
     </section>
 
     <footer class="footer">
-      <span>Kürzel: <code>Shift+N</code> Weiter · <code>Shift+P</code> PiP-Binge · <code>Shift+S</code> Intro · <code>Shift+T</code> Kino</span>
+      <span>Shortcuts: <code>Shift+N</code> Next · <code>Shift+P</code> PiP-Binge · <code>Shift+S</code> Intro · <code>Shift+T</code> Theater</span>
     </footer>
   </div>
 

@@ -519,7 +519,7 @@
       Number.isFinite(info.season) && Number.isFinite(info.episode)
         ? `S${String(info.season).padStart(2, '0')}E${String(info.episode).padStart(2, '0')}`
         : '';
-    return `${info.seriesTitle || 'Serie'} ${epTag}`.trim();
+    return `${info.seriesTitle || 'Series'} ${epTag}`.trim();
   }
 
   function updatePipLauncherButton() {
@@ -580,7 +580,7 @@
           50% { transform: scale(1.08); box-shadow: 0 0 22px rgba(129, 140, 248, 0.9); }
         }
       </style>
-      <button type="button" class="pill" id="pip-launch-btn" title="Bild-in-Bild über alle Folgen aktivieren (Shift+P)">⧉ PiP-Binge</button>
+      <button type="button" class="pill" id="pip-launch-btn" title="Enable Picture-in-Picture across episodes (Shift+P)">⧉ PiP-Binge</button>
     `;
     shadow.getElementById('pip-launch-btn').addEventListener('click', () => {
       openDocumentPiP();
@@ -598,7 +598,7 @@
         btn.classList.add('pulse');
       }
     }
-    showToast('Klicke unten rechts auf „⧉ PiP-Binge“ (oder drücke Shift+P).');
+    showToast('Click "⧉ PiP-Binge" in the bottom right (or press Shift+P).');
   }
 
   async function openDocumentPiP() {
@@ -608,7 +608,7 @@
     }
 
     if (!('documentPictureInPicture' in window)) {
-      showToast('Document-PiP wird von diesem Browser nicht unterstützt – nutze Standard-PiP.');
+      showToast('Document PiP is not supported by this browser – using standard PiP.');
       return;
     }
 
@@ -623,7 +623,7 @@
     }
 
     if (!playerUrl) {
-      showToast('Kein aktiver Videoplayer gefunden – starte erst eine Folge.');
+      showToast('No active video player found – start an episode first.');
       return;
     }
 
@@ -636,7 +636,7 @@
         height: 315
       });
     } catch {
-      showToast('PiP-Fenster konnte nicht geöffnet werden (Klick erforderlich).');
+      showToast('Could not open PiP window (user click required).');
       return;
     }
 
@@ -752,10 +752,10 @@
           <div class="pip-title" id="pip-title"></div>
           <div class="pip-actions">
             <button type="button" class="pip-btn" id="pip-skip-intro">+Intro</button>
-            <button type="button" class="pip-btn" id="pip-next-btn">Nächste Folge ▶|</button>
+            <button type="button" class="pip-btn" id="pip-next-btn">Next Episode ▶|</button>
           </div>
         </div>
-        <div class="pip-loading visible" id="pip-loading">Lade Player…</div>
+        <div class="pip-loading visible" id="pip-loading">Loading player…</div>
         <iframe id="pip-player-iframe" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
     `;
@@ -812,7 +812,7 @@
 
     clearTimeout(pipLoadingSafetyTimer);
     if (pipLoadingEl) {
-      pipLoadingEl.textContent = 'Lade nächste Folge…';
+      pipLoadingEl.textContent = 'Loading next episode…';
       pipLoadingEl.classList.add('visible');
       pipLoadingSafetyTimer = setTimeout(() => {
         if (pipLoadingEl) {
@@ -929,7 +929,7 @@
         }
       </style>
       <div class="wrap">
-        <button type="button" id="exit-btn">Kino-Modus beenden (Esc)</button>
+        <button type="button" id="exit-btn">Exit Theater Mode (Esc)</button>
       </div>
     `;
     shadow.getElementById('exit-btn').addEventListener('click', () => {
@@ -1058,7 +1058,7 @@
       }
 
       if (!nextUrl) {
-        showToast('Keine nächste Folge gefunden.');
+        showToast('No next episode found.');
         return { navigated: false };
       }
 
@@ -1069,7 +1069,7 @@
         });
         if (localData.consecutiveEpisodes >= limit) {
           chrome.storage.local.set({ consecutiveEpisodes: 0 });
-          showToast(`Binge-Limit (${limit} Folgen) erreicht – Pause!`);
+          showToast(`Binge limit (${limit} episodes) reached – paused.`);
           return { navigated: false, blockedByBingeLimit: true };
         }
         chrome.storage.local.set({ consecutiveEpisodes: localData.consecutiveEpisodes + 1 });

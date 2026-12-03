@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SerienStream Autoplay",
   "version": "1.0.0",
-  "description": "Automatisches Wechseln zur nächsten Folge, IntroDB-Skip und Bild-in-Bild-Modus für serienstream.to, s.to und aniworld.to.",
+  "description": "Automatic next-episode playback, IntroDB skipping, and persistent Picture-in-Picture for serienstream.to, s.to, and aniworld.to.",
   "permissions": [
     "storage",
     "tabs"

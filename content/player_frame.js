@@ -314,23 +314,23 @@
         }
       </style>
       <div class="root">
-        <button type="button" class="unmute-pill" id="unmute-pill">Ton durch Browser blockiert – klicken für Ton</button>
+        <button type="button" class="unmute-pill" id="unmute-pill">Audio blocked by browser – click to unmute</button>
         <div class="toast" id="player-toast">
           <span id="toast-text"></span>
-          <button type="button" class="toast-undo" id="toast-undo" hidden>Rückgängig</button>
+          <button type="button" class="toast-undo" id="toast-undo" hidden>Undo</button>
         </div>
         <div class="intro-pill-wrap" id="intro-pill-wrap">
-          <button type="button" class="intro-pill-skip" id="intro-pill-skip">Intro überspringen (+85s)</button>
-          <button type="button" class="intro-pill-close" id="intro-pill-close" title="Ausblenden">×</button>
+          <button type="button" class="intro-pill-skip" id="intro-pill-skip">Skip Intro (+85s)</button>
+          <button type="button" class="intro-pill-close" id="intro-pill-close" title="Dismiss">×</button>
         </div>
         <div class="card" id="next-card">
-          <div class="card-kicker" id="card-kicker">Nächste Folge</div>
-          <div class="card-title" id="card-title">Starte in 3s…</div>
-          <div class="card-sub" id="card-sub">Lädt nächste Episode</div>
+          <div class="card-kicker" id="card-kicker">Next Episode</div>
+          <div class="card-title" id="card-title">Starting in 3s…</div>
+          <div class="card-sub" id="card-sub">Loading next episode</div>
           <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
           <div class="btn-row">
-            <button type="button" class="btn-primary" id="btn-play-now">Jetzt starten</button>
-            <button type="button" class="btn-secondary" id="btn-cancel">Abbrechen</button>
+            <button type="button" class="btn-primary" id="btn-play-now">Play Now</button>
+            <button type="button" class="btn-secondary" id="btn-cancel">Cancel</button>
           </div>
         </div>
       </div>
@@ -357,7 +357,7 @@
         const from = activeVideo.currentTime;
         skippedSegments.add('intro');
         activeVideo.currentTime = Math.min(activeVideo.duration - 5, segs.intro.end);
-        showPlayerToast('Intro übersprungen', from);
+        showPlayerToast('Intro skipped', from);
       } else {
         skipIntroByStep();
       }
@@ -433,9 +433,9 @@
       activeVideo.currentTime >= Math.max(0, segs.intro.start - 1) &&
       activeVideo.currentTime < segs.intro.end - 1
     ) {
-      pillSkip.textContent = 'Intro überspringen';
+      pillSkip.textContent = 'Skip Intro';
     } else {
-      pillSkip.textContent = `Intro überspringen (+${step}s)`;
+      pillSkip.textContent = `Skip Intro (+${step}s)`;
     }
 
     const nextCardVisible = shadow.getElementById('next-card').classList.contains('visible');
@@ -472,7 +472,7 @@
     const targetTime = Math.min(activeVideo.duration - 10, activeVideo.currentTime + step);
     if (targetTime > activeVideo.currentTime) {
       activeVideo.currentTime = targetTime;
-      showPlayerToast(`+${step}s übersprungen`);
+      showPlayerToast(`Skipped +${step}s`);
       return true;
     }
     return false;
@@ -505,10 +505,10 @@
     }
     const resp = await sendMsg({ type: 'REQUEST_NEXT_EPISODE', reason });
     if (resp && resp.blockedByBingeLimit) {
-      showPlayerToast('Binge-Limit erreicht – pausiert');
+      showPlayerToast('Binge limit reached – paused');
     } else if (!resp || !resp.ok) {
       autoNextTriggered = false;
-      showPlayerToast('Nächste Folge konnte nicht geladen werden');
+      showPlayerToast('Could not load next episode');
     }
   }
 
@@ -535,13 +535,13 @@
     const subEl = shadow.getElementById('card-sub');
     const fillEl = shadow.getElementById('progress-fill');
 
-    const series = episodeInfo && episodeInfo.seriesTitle ? episodeInfo.seriesTitle : 'Nächste Folge';
-    const nextLabel = episodeInfo && episodeInfo.nextLabel ? episodeInfo.nextLabel : 'Wird geladen…';
+    const series = episodeInfo && episodeInfo.seriesTitle ? episodeInfo.seriesTitle : 'Next Episode';
+    const nextLabel = episodeInfo && episodeInfo.nextLabel ? episodeInfo.nextLabel : 'Loading…';
     shadow.getElementById('card-kicker').textContent = series;
     subEl.textContent = nextLabel;
 
     const renderTick = () => {
-      titleEl.textContent = `Nächste Folge in ${countdownRemaining}s`;
+      titleEl.textContent = `Next episode in ${countdownRemaining}s`;
       const pct = Math.max(0, Math.min(100, (countdownRemaining / totalSeconds) * 100));
       fillEl.style.width = `${pct}%`;
     };
@@ -773,8 +773,8 @@
           video.currentTime = segDecision.to;
           const label =
             segDecision.kind === 'recap'
-              ? 'Rückblick automatisch übersprungen'
-              : 'Intro automatisch übersprungen';
+              ? 'Recap skipped automatically'
+              : 'Intro skipped automatically';
           showPlayerToast(label, segDecision.from);
           updateIntroPillVisibility();
         } else if (segDecision && segDecision.action === 'next') {
@@ -800,7 +800,7 @@
         if (dest > video.currentTime) {
           const from = video.currentTime;
           video.currentTime = dest;
-          showPlayerToast(`Intro automatisch übersprungen (+${skipSec}s)`, from);
+          showPlayerToast(`Intro skipped automatically (+${skipSec}s)`, from);
         }
       }
 
@@ -884,7 +884,7 @@
       if (settings.skipIntroButtons && skipPattern.test(text)) {
         lastButtonClickAt = now;
         el.click();
-        showPlayerToast('Intro / Rückblick übersprungen');
+        showPlayerToast('Intro / Recap skipped');
         return;
       }
       if (settings.confirmStillWatching && stillWatchingPattern.test(text)) {

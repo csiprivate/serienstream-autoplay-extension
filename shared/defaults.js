@@ -288,12 +288,12 @@
 
   function formatEpisodeLabel(season, episode) {
     if (Number.isFinite(season) && Number.isFinite(episode)) {
-      return `Staffel ${season} • Folge ${episode}`;
+      return `Season ${season} • Episode ${episode}`;
     }
     if (Number.isFinite(episode)) {
-      return `Folge ${episode}`;
+      return `Episode ${episode}`;
     }
-    return 'Nächste Folge';
+    return 'Next Episode';
   }
 
   const HOSTER_PRIORITY_RANK = {
