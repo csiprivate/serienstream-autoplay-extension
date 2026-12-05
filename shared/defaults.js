@@ -505,6 +505,10 @@
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
+  function getPiPBingeMode(capabilities) {
+    return capabilities && capabilities.hasDocumentPiP ? 'document-pip' : 'popup-window';
+  }
+
   const api = {
     DEFAULT_DOMAINS,
     DEFAULT_SETTINGS,
@@ -520,7 +524,8 @@
     normalizeIntroDbSegments,
     evaluateSegmentSkip,
     shouldShowIntroPill,
-    formatTimeMMSS
+    formatTimeMMSS,
+    getPiPBingeMode
   };
 
   root.SSAutoplay = api;

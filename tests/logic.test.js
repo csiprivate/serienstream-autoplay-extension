@@ -482,3 +482,48 @@ test('formatTimeMMSS formats seconds cleanly', () => {
   assert.strictEqual(SS.formatTimeMMSS(65), '01:05');
   assert.strictEqual(SS.formatTimeMMSS(-1), '');
 });
+
+test('getPiPBingeMode selects document-pip when supported and popup-window fallback otherwise', () => {
+  assert.strictEqual(SS.getPiPBingeMode({ hasDocumentPiP: true }), 'document-pip');
+  assert.strictEqual(SS.getPiPBingeMode({ hasDocumentPiP: false }), 'popup-window');
+  assert.strictEqual(SS.getPiPBingeMode(null), 'popup-window');
+});
+
+test('package.json, manifest.json, and manifest.firefox.json maintain version parity and Firefox MV3 schema', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.resolve(__dirname, '..');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const chromeManifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  const firefoxManifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.firefox.json'), 'utf8'));
+
+  assert.strictEqual(pkg.version, chromeManifest.version);
+  assert.strictEqual(pkg.version, firefoxManifest.version);
+
+  // Chrome manifest stays clean of Firefox-only keys
+  assert.strictEqual(chromeManifest.browser_specific_settings, undefined);
+  assert.strictEqual(chromeManifest.background.service_worker, 'background.js');
+  assert.strictEqual(chromeManifest.background.scripts, undefined);
+
+  // Firefox MV3 manifest includes background scripts in dependency order + AMO gecko metadata
+  assert.ok(Array.isArray(firefoxManifest.background.scripts));
+  const defaultsIdx = firefoxManifest.background.scripts.indexOf('shared/defaults.js');
+  const bgIdx = firefoxManifest.background.scripts.indexOf('background.js');
+  assert.ok(defaultsIdx !== -1 && bgIdx > defaultsIdx);
+
+  const gecko = firefoxManifest.browser_specific_settings && firefoxManifest.browser_specific_settings.gecko;
+  assert.ok(gecko && typeof gecko.id === 'string' && gecko.id.includes('@'));
+  assert.ok(gecko.strict_min_version);
+  assert.ok(
+    gecko.data_collection_permissions &&
+      Array.isArray(gecko.data_collection_permissions.required) &&
+      gecko.data_collection_permissions.required.includes('none')
+  );
+});
+
+test('background.js guards importScripts for Firefox event-page compatibility', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const bgSource = fs.readFileSync(path.resolve(__dirname, '..', 'background.js'), 'utf8');
+  assert.ok(bgSource.includes("typeof importScripts === 'function'"));
+});

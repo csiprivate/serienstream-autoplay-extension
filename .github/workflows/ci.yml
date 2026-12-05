@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run syntax and manifest checks
+        run: npm run check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Chrome and Firefox packages
+        run: npm run build
+
+      - name: Verify archive integrity and manifest contents
+        run: |
+          python3 - <<'PY'
+          import glob
+          import json
+          import zipfile
+
+          chrome_zips = glob.glob("dist/serienstream-autoplay-chrome-v*.zip")
+          firefox_xpis = glob.glob("dist/serienstream-autoplay-firefox-v*.xpi")
+          assert len(chrome_zips) == 1, f"Expected 1 Chrome zip, got {chrome_zips}"
+          assert len(firefox_xpis) == 1, f"Expected 1 Firefox xpi, got {firefox_xpis}"
+
+          for archive in chrome_zips + firefox_xpis:
+              with zipfile.ZipFile(archive, "r") as zf:
+                  bad = zf.testzip()
+                  assert bad is None, f"Corrupt entry {bad} in {archive}"
+                  names = zf.namelist()
+                  assert all("\\" not in n for n in names), f"Backslash in {archive}: {names}"
+                  assert "manifest.json" in names, f"Missing manifest.json in {archive}"
+                  for forbidden in ("assets/", "tests/", "scripts/", "manifest.firefox.json"):
+                      assert not any(n.startswith(forbidden) or n == forbidden for n in names), (
+                          f"Forbidden path {forbidden} found in {archive}"
+                      )
+                  manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+                  if archive.endswith(".xpi"):
+                      assert "scripts" in manifest["background"]
+                      assert manifest["browser_specific_settings"]["gecko"]["data_collection_permissions"]["required"] == ["none"]
+                  else:
+                      assert manifest["background"]["service_worker"] == "background.js"
+          print("Verified:", chrome_zips[0], firefox_xpis[0])
+          PY

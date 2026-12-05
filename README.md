@@ -1,45 +1,120 @@
 # SerienStream Autoplay
 
-Chrome extension (Manifest V3) for automatic next-episode playback, IntroDB intro/recap/outro skipping, and persistent Picture-in-Picture on `serienstream.to`, `s.to`, `aniworld.to`, and custom domains.
+> **Hands-free binge-watching for `serienstream.to`, `s.to`, and `aniworld.to` — automatic next-episode playback, IntroDB intro/recap/outro skipping, and persistent PiP-Binge across episodes for Chrome & Firefox (Manifest V3).**
 
-## Features
+[![Release](https://img.shields.io/github/v/release/csiprivate/serienstream-autoplay-extension?style=flat-square&color=6366f1)](https://github.com/csiprivate/serienstream-autoplay-extension/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/csiprivate/serienstream-autoplay-extension/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/csiprivate/serienstream-autoplay-extension/actions/workflows/ci.yml)
+![Browsers](https://img.shields.io/badge/browsers-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox%20140%2B-8b5cf6?style=flat-square)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-22c55e?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-- **Auto Next Episode:** Detects the end of an episode (with a 1.5s tolerance plus configurable outro offset) and advances to the next episode automatically, including season rollovers (`Season S+1, Episode 1`). Works even on pages without a native Next Episode button.
-- **Intro, Recap & Outro Skipping via IntroDB:** Resolves the series title (German or English) or on-page IMDb link and fetches timestamps from `api.introdb.app`. Automatically skips intros and recaps with a 6-second Undo toast. The manual skip button only appears during the intro (or briefly at the start) and hides automatically afterward.
-- **PiP-Binge (Persistent Picture-in-Picture):** Click **`⧉ PiP-Binge`** (or press `Shift + P`) to open a Document Picture-in-Picture window. On episode transitions, the next episode is fetched in the background and loaded directly into the same PiP window without closing it. Chrome's native Auto-PiP on tab switch is also enabled.
-- **Autoplay & Hoster/Language Memory:** Remembers your last used hoster and language (or uses a fixed preference such as VOE / German) and starts playback automatically.
-- **Theater Mode:** Expands the player across the browser window and persists across episodes (combine with `F11` for hands-free fullscreen).
-- **Custom Domains & Binge Limit:** Configure extra mirror domains and an optional consecutive episode limit from the popup.
+![SerienStream Autoplay Demo](assets/demo.gif)
+
+---
+
+## Why SerienStream Autoplay?
+
+Most scripts in this space are Tampermonkey userscripts that only handle basic VOE auto-next or anime-only AniSkip timestamps. **SerienStream Autoplay** is a standalone Manifest V3 extension with real TV series intro skipping and uninterrupted Picture-in-Picture across episode transitions:
+
+| Capability | Typical Userscripts | SerienStream Autoplay |
+| --- | --- | --- |
+| **Setup** | Requires Tampermonkey / Violentmonkey + script paste | **Standalone MV3 extension** (prebuilt `.zip` & `.xpi`) |
+| **Intro & Recap Skipping** | Anime-only (AniSkip) or hardcoded seconds | **IntroDB + IMDb/TVMaze** for regular TV series & anime (+ Undo toast) |
+| **PiP Across Episodes** | Closes Picture-in-Picture when navigating | **Persistent PiP-Binge** swaps the next episode inside the same window |
+| **Season Rollovers** | Often stops at season finale | **Automatic `S+1 E01` rollover** with link verification |
+| **Browser Support** | Often Chromium/VOE-centric | **Chrome, Edge, Brave & Firefox 140+** with hoster & language memory |
+| **Tracking & Bloat** | Mixed | **Zero telemetry, zero external runtime dependencies** |
+
+---
 
 ## Installation
 
-1. Clone or download and extract this repository.
-2. Open `chrome://extensions/` in Chrome (or Edge / Brave) and enable **Developer mode** in the top right.
-3. Click **Load unpacked** and select the `serienstream-autoplay-extension` folder (containing `manifest.json`).
-4. Optionally pin the extension icon from the toolbar puzzle menu.
+### Chrome / Edge / Brave (Manifest V3)
+
+1. Download **`serienstream-autoplay-chrome-v1.1.0.zip`** from the [Latest Release](https://github.com/csiprivate/serienstream-autoplay-extension/releases/latest) and extract it.
+2. Open `chrome://extensions/` (or `edge://extensions/` / `brave://extensions/`) and enable **Developer mode** in the top right.
+3. Click **Load unpacked** and select the extracted folder (the one containing `manifest.json`).
+4. *(Optional)* Pin the extension icon from the toolbar puzzle menu for quick status & controls.
+
+### Firefox 140+ (Manifest V3)
+
+1. Download **`serienstream-autoplay-firefox-v1.1.0.xpi`** from the [Latest Release](https://github.com/csiprivate/serienstream-autoplay-extension/releases/latest).
+2. For temporary testing in standard Firefox: open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select the `.xpi` file. *(Once signed via Mozilla Add-ons / AMO, or in Firefox Developer Edition / Nightly with `xpinstall.signatures.required = false`, it installs permanently.)*
+
+---
+
+## Features
+
+<p align="center">
+  <img src="assets/popup-preview.png" alt="SerienStream Autoplay Popup UI" width="340" />
+</p>
+
+- **Auto Next Episode:** Detects the end of an episode (1.5s tolerance + configurable outro offset) with a cancelable countdown overlay and automatic season rollovers (`Season S+1, Episode 1`). Works even when a page has no native Next Episode button.
+- **Intro, Recap & Outro Skipping via IntroDB:** Resolves the series title or on-page IMDb link (`v2.sg.media-imdb.com` / `api.tvmaze.com`) and fetches timestamps from `api.introdb.app`. Automatically skips intros and recaps with a **6-second Undo toast**, and shows a manual skip pill only while inside an intro.
+- **Persistent PiP-Binge / Pop-out Binge (`Shift + P`):** Opens a floating player window and fetches the next episode in the background, swapping it into the **same window** without closing it between episodes.
+- **Autoplay, Hoster & Language Memory:** Remembers your last clicked hoster and audio/subtitle language (or locks to a preference like VOE / German / English / German Sub) and starts playback automatically.
+- **Theater Mode (`Shift + T`):** Expands the video player across the entire browser viewport and persists across episodes (pair with `F11` for distraction-free fullscreen).
+- **Custom Mirror Domains & Binge Limit:** Add extra domains directly in the popup and optionally pause autoplay after *N* consecutive episodes.
+
+---
+
+## Browser Compatibility
+
+| Feature | Chrome / Edge / Brave | Firefox 140+ |
+| --- | --- | --- |
+| Auto Next Episode & Season Rollover | Full support | Full support |
+| IntroDB Intro / Recap / Outro Skip | Full support | Full support |
+| Persistent Multi-Episode Binge Window | **Document PiP** (`⧉ PiP-Binge`) | **Pop-out Binge Window** (`⧉ Pop-out Binge`) |
+| Native Browser Video PiP | Auto-PiP on tab switch | Native Firefox PiP button |
+| Theater Mode, Hoster/Language Memory | Full support | Full support |
+
+> **Firefox tip:** If Firefox blocks the Pop-out Binge window on the first click, click **Allow pop-ups** once for that domain.
+
+---
 
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
 | `Shift + N` | Go to next episode immediately |
-| `Shift + P` | Open PiP-Binge window |
-| `Shift + S` | Skip intro manually |
+| `Shift + P` | Open PiP-Binge / Pop-out Binge window |
+| `Shift + S` | Skip intro manually (`+85s` default) |
 | `Shift + T` | Toggle Theater Mode (`Esc` exits) |
 
-## Notes
+---
 
-- **Autoplay with Audio:** If your browser blocks unmuted autoplay on a newly loaded page, playback starts muted and shows an unmute button at the top of the player. You can permanently allow sound for the video hoster in Chrome's site settings.
-- **External Requests & Privacy:** To look up intro/outro timestamps, the background service worker makes read-only requests to `v2.sg.media-imdb.com`, `api.tvmaze.com`, and `api.introdb.app` using only the series title/IMDb ID, season, and episode number. There is no telemetry or tracking; settings are stored locally via `chrome.storage`.
+## Privacy & Notes
 
-## Development & Tests
+- **Autoplay with Audio:** If your browser blocks unmuted autoplay on a newly loaded page, playback starts muted and displays a one-click unmute pill at the top of the player.
+- **Read-Only External Lookups:** To look up intro/outro timestamps, the background worker sends only the series title/IMDb ID, season, and episode number to `v2.sg.media-imdb.com`, `api.tvmaze.com`, and `api.introdb.app`.
+- **Zero Telemetry:** No analytics, no tracking, no external servers. All preferences are stored locally via `chrome.storage`.
 
-Requires Node.js (only for syntax checks and unit tests; the extension itself has zero runtime dependencies).
+---
+
+## Development & Building
+
+Requires Node.js (only for syntax checks, tests, and building release archives — the extension itself has **zero runtime dependencies**).
 
 ```bash
-npm run check
-npm test
+npm run check   # Validate both manifests & JS syntax
+npm test        # Run unit tests
+npm run build   # Build dist/serienstream-autoplay-chrome-v1.1.0.zip & ...-firefox-v1.1.0.xpi
 ```
+
+---
+
+<details>
+<summary>🇩🇪 Deutsche Kurzübersicht (SerienStream / s.to / AniWorld Autoplay)</summary>
+
+**SerienStream Autoplay** ist eine kostenlose Browser-Erweiterung (Chrome, Edge, Brave & Firefox) für `serienstream.to`, `s.to` und `aniworld.to`:
+
+- **Automatisch nächste Folge & Staffelwechsel:** Startet nach Episodenende automatisch die nächste Episode – inklusive Wechsel zur nächsten Staffel (`Staffel S+1, Folge 1`).
+- **Intro, Recap & Outro überspringen (IntroDB):** Überspringt Serien-Intros automatisch anhand von IntroDB-Timestamps (inkl. 6-Sekunden-„Undo“-Button) – funktioniert auch bei normalen Serien, nicht nur bei Anime.
+- **PiP-Binge / Pop-out-Fenster:** Spielt die nächste Folge nahtlos im selben schwebenden Bild-im-Bild- bzw. Pop-out-Fenster weiter, ohne dass sich das Fenster schließt.
+- **Hoster- & Sprach-Merkfunktion:** Merkt sich z. B. VOE und Deutsch/Englisch/GerSub automatisch für alle folgenden Episoden.
+- **Schnell-Installation:** Fertige `.zip` (Chrome/Edge/Brave) oder `.xpi` (Firefox) unter [Releases](https://github.com/csiprivate/serienstream-autoplay-extension/releases/latest) herunterladen – kein Tampermonkey nötig.
+
+</details>
 
 ## License
 

@@ -29,6 +29,8 @@
   let isNavigatingNext = false;
 
   const HOSTER_KEYWORDS = ['voe', 'vidoza', 'vidmoly', 'streamtape', 'doodstream', 'filemoon'];
+  const hasDocumentPiP = 'documentPictureInPicture' in window;
+  const pipMode = SS.getPiPBingeMode({ hasDocumentPiP });
 
   function sendMsg(msg) {
     return new Promise((resolve) => {
@@ -542,6 +544,12 @@
 
     if (pipLauncherHost) return;
 
+    const launcherLabel = pipMode === 'document-pip' ? '⧉ PiP-Binge' : '⧉ Pop-out Binge';
+    const launcherTitle =
+      pipMode === 'document-pip'
+        ? 'Enable Picture-in-Picture across episodes (Shift+P)'
+        : 'Open persistent Pop-out Binge window across episodes (Shift+P)';
+
     pipLauncherHost = document.createElement('div');
     pipLauncherHost.id = 'ss-autoplay-pip-launcher';
     const shadow = pipLauncherHost.attachShadow({ mode: 'open' });
@@ -580,9 +588,12 @@
           50% { transform: scale(1.08); box-shadow: 0 0 22px rgba(129, 140, 248, 0.9); }
         }
       </style>
-      <button type="button" class="pill" id="pip-launch-btn" title="Enable Picture-in-Picture across episodes (Shift+P)">⧉ PiP-Binge</button>
+      <button type="button" class="pill" id="pip-launch-btn"></button>
     `;
-    shadow.getElementById('pip-launch-btn').addEventListener('click', () => {
+    const launchBtn = shadow.getElementById('pip-launch-btn');
+    launchBtn.textContent = launcherLabel;
+    launchBtn.title = launcherTitle;
+    launchBtn.addEventListener('click', () => {
       openDocumentPiP();
     });
     document.body.appendChild(pipLauncherHost);
@@ -598,17 +609,13 @@
         btn.classList.add('pulse');
       }
     }
-    showToast('Click "⧉ PiP-Binge" in the bottom right (or press Shift+P).');
+    const label = pipMode === 'document-pip' ? '⧉ PiP-Binge' : '⧉ Pop-out Binge';
+    showToast(`Click "${label}" in the bottom right (or press Shift+P).`);
   }
 
   async function openDocumentPiP() {
     if (pipWindow && !pipWindow.closed) {
       pipWindow.focus();
-      return;
-    }
-
-    if (!('documentPictureInPicture' in window)) {
-      showToast('Document PiP is not supported by this browser – using standard PiP.');
       return;
     }
 
@@ -630,14 +637,26 @@
     const timeResp = await sendMsg({ type: 'GET_CURRENT_VIDEO_TIME' });
     const resumeTime = timeResp && Number.isFinite(timeResp.currentTime) ? timeResp.currentTime : 0;
 
-    try {
-      pipWindow = await window.documentPictureInPicture.requestWindow({
-        width: 560,
-        height: 315
-      });
-    } catch {
-      showToast('Could not open PiP window (user click required).');
-      return;
+    if (hasDocumentPiP) {
+      try {
+        pipWindow = await window.documentPictureInPicture.requestWindow({
+          width: 560,
+          height: 315
+        });
+      } catch {
+        showToast('Could not open PiP window (user click required).');
+        return;
+      }
+    } else {
+      pipWindow = window.open(
+        '',
+        'ss-autoplay-pip-binge',
+        'popup=yes,width=560,height=315,resizable=yes'
+      );
+      if (!pipWindow) {
+        showToast('Pop-out window blocked – allow pop-ups for this site or use Firefox native PiP.');
+        return;
+      }
     }
 
     pipNavigatedEpisodes = 0;
@@ -655,6 +674,7 @@
     await sendMsg({ type: 'PIP_SESSION_STATE', active: true, resumeTime });
 
     const doc = pipWindow.document;
+    doc.title = 'SerienStream PiP-Binge';
     doc.head.innerHTML = `
       <meta charset="UTF-8" />
       <title>SerienStream PiP-Binge</title>
@@ -786,7 +806,10 @@
     pipIframe.src = playerUrl;
     updatePipLauncherButton();
 
-    pipWindow.addEventListener('pagehide', async () => {
+    let closedHandled = false;
+    const handlePipClose = async () => {
+      if (closedHandled) return;
+      closedHandled = true;
       const navigated = pipNavigatedEpisodes > 0;
       pipWindow = null;
       pipIframe = null;
@@ -802,7 +825,10 @@
       }
       pipBlankedIframe = null;
       pipBlankedIframeOriginalSrc = '';
-    });
+    };
+
+    pipWindow.addEventListener('pagehide', handlePipClose);
+    pipWindow.addEventListener('beforeunload', handlePipClose);
   }
 
   async function loadNextEpisodeInPiP(nextUrl) {
@@ -968,9 +994,22 @@
 
   function updateTheaterSetting(enabled) {
     settings.theaterMode = enabled;
-    chrome.storage.sync.set({ theaterMode: enabled }, () => {
-      sendMsg({ type: 'SETTINGS_UPDATED', settings });
-    });
+    const broadcast = () => sendMsg({ type: 'SETTINGS_UPDATED', settings });
+    if (chrome.storage && chrome.storage.sync) {
+      try {
+        chrome.storage.sync.set({ theaterMode: enabled }, () => {
+          if (chrome.runtime.lastError) {
+            chrome.storage.local.set({ theaterMode: enabled }, broadcast);
+            return;
+          }
+          broadcast();
+        });
+      } catch {
+        chrome.storage.local.set({ theaterMode: enabled }, broadcast);
+      }
+    } else {
+      chrome.storage.local.set({ theaterMode: enabled }, broadcast);
+    }
     applyTheaterMode();
   }
 

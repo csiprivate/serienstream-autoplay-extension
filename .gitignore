@@ -1,5 +1,6 @@
 dist/
 *.zip
+*.xpi
 .DS_Store
 Thumbs.db
 node_modules/

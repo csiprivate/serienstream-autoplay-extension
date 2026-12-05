@@ -643,7 +643,12 @@
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.setActionHandler('enterpictureinpicture', async () => {
-          if (activeVideo && !document.pictureInPictureElement && document.pictureInPictureEnabled) {
+          if (
+            activeVideo &&
+            typeof activeVideo.requestPictureInPicture === 'function' &&
+            !document.pictureInPictureElement &&
+            document.pictureInPictureEnabled
+          ) {
             try {
               await activeVideo.requestPictureInPicture();
             } catch {}
@@ -715,6 +720,7 @@
         settings.autoPiP &&
         !isPipFrame &&
         !classicPiPAttempted &&
+        typeof video.requestPictureInPicture === 'function' &&
         !document.pictureInPictureElement &&
         document.pictureInPictureEnabled
       ) {
@@ -981,8 +987,12 @@
           return false;
         }
         if (message.command === 'enterClassicPiP') {
-          if (activeVideo && document.pictureInPictureEnabled) {
-            if (document.pictureInPictureElement) {
+          if (
+            activeVideo &&
+            typeof activeVideo.requestPictureInPicture === 'function' &&
+            document.pictureInPictureEnabled
+          ) {
+            if (document.pictureInPictureElement && typeof document.exitPictureInPicture === 'function') {
               document.exitPictureInPicture().catch(() => {});
             } else {
               activeVideo.requestPictureInPicture().catch(() => {});

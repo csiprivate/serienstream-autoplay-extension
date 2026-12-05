@@ -180,11 +180,75 @@
     };
   }
 
+  function readSettingsFallback(defaults) {
+    return new Promise((resolve) => {
+      const fromLocal = () => {
+        try {
+          chrome.storage.local.get(defaults, (localItems) => {
+            if (chrome.runtime.lastError || !localItems) {
+              resolve({ ...defaults });
+              return;
+            }
+            resolve(localItems);
+          });
+        } catch {
+          resolve({ ...defaults });
+        }
+      };
+
+      if (!chrome.storage || !chrome.storage.sync) {
+        fromLocal();
+        return;
+      }
+
+      try {
+        chrome.storage.sync.get(defaults, (items) => {
+          if (chrome.runtime.lastError || !items) {
+            fromLocal();
+            return;
+          }
+          resolve(items);
+        });
+      } catch {
+        fromLocal();
+      }
+    });
+  }
+
+  function writeSettingsFallback(values) {
+    return new Promise((resolve) => {
+      const toLocal = () => {
+        try {
+          chrome.storage.local.set(values, () => resolve());
+        } catch {
+          resolve();
+        }
+      };
+
+      if (!chrome.storage || !chrome.storage.sync) {
+        toLocal();
+        return;
+      }
+
+      try {
+        chrome.storage.sync.set(values, () => {
+          if (chrome.runtime.lastError) {
+            toLocal();
+            return;
+          }
+          resolve();
+        });
+      } catch {
+        toLocal();
+      }
+    });
+  }
+
   async function saveAndBroadcast() {
     const next = collectSettingsFromUI();
     currentSettings = next;
     els.btnSkipIntro.textContent = `+${next.introSkipStepSeconds}s Intro`;
-    await new Promise((resolve) => chrome.storage.sync.set(next, resolve));
+    await writeSettingsFallback(next);
     await sendMsg({ type: 'SETTINGS_UPDATED', settings: next });
     const refreshed = await sendMsg({ type: 'GET_TAB_STATE' });
     renderTabStatus(refreshed);
@@ -195,7 +259,8 @@
     if (stateResp && stateResp.settings) {
       renderSettings(stateResp.settings);
     } else {
-      chrome.storage.sync.get(SS.DEFAULT_SETTINGS, renderSettings);
+      const fallback = await readSettingsFallback(SS.DEFAULT_SETTINGS);
+      renderSettings(fallback);
     }
     renderTabStatus(stateResp);
 

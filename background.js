@@ -1,6 +1,8 @@
 'use strict';
 
-importScripts('shared/defaults.js');
+if (typeof importScripts === 'function' && typeof globalThis.SSAutoplay === 'undefined') {
+  importScripts('shared/defaults.js');
+}
 
 const tabStates = new Map();
 const pipSessions = new Map();
@@ -207,12 +209,73 @@ async function fetchIntroDbSegments(episodeInfo) {
   }
 }
 
-function getSettings() {
+function readSyncSettings(defaults) {
   return new Promise((resolve) => {
-    chrome.storage.sync.get(SSAutoplay.DEFAULT_SETTINGS, (items) => {
-      resolve({ ...SSAutoplay.DEFAULT_SETTINGS, ...items });
-    });
+    const fallbackToLocal = () => {
+      try {
+        chrome.storage.local.get(defaults, (localItems) => {
+          if (chrome.runtime.lastError || !localItems) {
+            resolve(defaults && typeof defaults === 'object' ? { ...defaults } : {});
+            return;
+          }
+          resolve(localItems);
+        });
+      } catch {
+        resolve(defaults && typeof defaults === 'object' ? { ...defaults } : {});
+      }
+    };
+
+    if (!chrome.storage || !chrome.storage.sync) {
+      fallbackToLocal();
+      return;
+    }
+
+    try {
+      chrome.storage.sync.get(defaults, (items) => {
+        if (chrome.runtime.lastError || !items) {
+          fallbackToLocal();
+          return;
+        }
+        resolve(items);
+      });
+    } catch {
+      fallbackToLocal();
+    }
   });
+}
+
+function writeSyncSettings(values) {
+  return new Promise((resolve) => {
+    const fallbackToLocal = () => {
+      try {
+        chrome.storage.local.set(values, () => resolve());
+      } catch {
+        resolve();
+      }
+    };
+
+    if (!chrome.storage || !chrome.storage.sync) {
+      fallbackToLocal();
+      return;
+    }
+
+    try {
+      chrome.storage.sync.set(values, () => {
+        if (chrome.runtime.lastError) {
+          fallbackToLocal();
+          return;
+        }
+        resolve();
+      });
+    } catch {
+      fallbackToLocal();
+    }
+  });
+}
+
+async function getSettings() {
+  const items = await readSyncSettings(SSAutoplay.DEFAULT_SETTINGS);
+  return { ...SSAutoplay.DEFAULT_SETTINGS, ...items };
 }
 
 function getHostnameFromUrl(urlString) {
@@ -338,11 +401,9 @@ function safeBroadcastToTab(tabId, payload) {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const existing = await new Promise((resolve) => {
-    chrome.storage.sync.get(null, resolve);
-  });
-  const merged = { ...SSAutoplay.DEFAULT_SETTINGS, ...existing };
-  chrome.storage.sync.set(merged);
+  const existing = await readSyncSettings(null);
+  const merged = { ...SSAutoplay.DEFAULT_SETTINGS, ...(existing || {}) };
+  await writeSyncSettings(merged);
 });
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
