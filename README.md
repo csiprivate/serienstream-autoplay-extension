@@ -21,6 +21,7 @@ Most scripts in this space are Tampermonkey userscripts that only handle basic V
 | **Setup** | Requires Tampermonkey / Violentmonkey + script paste | **Standalone MV3 extension** (prebuilt `.zip` & `.xpi`) |
 | **Intro & Recap Skipping** | Anime-only (AniSkip) or hardcoded seconds | **IntroDB + IMDb/TVMaze** for regular TV series & anime (+ Undo toast) |
 | **PiP Across Episodes** | Closes Picture-in-Picture when navigating | **Persistent PiP-Binge** swaps the next episode inside the same window |
+| **Ad Pop-ups Between Episodes** | Full page reloads & manual clicks trigger pop-up overlays | **PiP-Binge loads the next player directly in the background** — virtually no ad clicks between episodes |
 | **Season Rollovers** | Often stops at season finale | **Automatic `S+1 E01` rollover** with link verification |
 | **Browser Support** | Often Chromium/VOE-centric | **Chrome, Edge, Brave & Firefox 140+** with hoster & language memory |
 | **Tracking & Bloat** | Mixed | **Zero telemetry, zero external runtime dependencies** |
@@ -51,7 +52,7 @@ Most scripts in this space are Tampermonkey userscripts that only handle basic V
 
 - **Auto Next Episode:** Detects the end of an episode (1.5s tolerance + configurable outro offset) with a cancelable countdown overlay and automatic season rollovers (`Season S+1, Episode 1`). Works even when a page has no native Next Episode button.
 - **Intro, Recap & Outro Skipping via IntroDB:** Resolves the series title or on-page IMDb link (`v2.sg.media-imdb.com` / `api.tvmaze.com`) and fetches timestamps from `api.introdb.app`. Automatically skips intros and recaps with a **6-second Undo toast**, and shows a manual skip pill only while inside an intro.
-- **Persistent PiP-Binge / Pop-out Binge (`Shift + P`):** Opens a floating player window and fetches the next episode in the background, swapping it into the **same window** without closing it between episodes.
+- **Persistent PiP-Binge / Pop-out Binge (`Shift + P`):** Opens a floating player window and fetches the next episode in the background, swapping the hoster player directly into the **same window** with automatic playback. Because you skip navigating episode pages and clicking hoster buttons manually, you bypass page click-traps and practically never have to dismiss pop-up ads between episodes *(note: not a network adblocker — still pairs cleanly with uBlock Origin)*.
 - **Autoplay, Hoster & Language Memory:** Remembers your last clicked hoster and audio/subtitle language (or locks to a preference like VOE / German / English / German Sub) and starts playback automatically.
 - **Theater Mode (`Shift + T`):** Expands the video player across the entire browser viewport and persists across episodes (pair with `F11` for distraction-free fullscreen).
 - **Custom Mirror Domains & Binge Limit:** Add extra domains directly in the popup and optionally pause autoplay after *N* consecutive episodes.
@@ -110,7 +111,7 @@ npm run build   # Build dist/serienstream-autoplay-chrome-v1.1.0.zip & ...-firef
 
 - **Automatisch nächste Folge & Staffelwechsel:** Startet nach Episodenende automatisch die nächste Episode – inklusive Wechsel zur nächsten Staffel (`Staffel S+1, Folge 1`).
 - **Intro, Recap & Outro überspringen (IntroDB):** Überspringt Serien-Intros automatisch anhand von IntroDB-Timestamps (inkl. 6-Sekunden-„Undo“-Button) – funktioniert auch bei normalen Serien, nicht nur bei Anime.
-- **PiP-Binge / Pop-out-Fenster:** Spielt die nächste Folge nahtlos im selben schwebenden Bild-im-Bild- bzw. Pop-out-Fenster weiter, ohne dass sich das Fenster schließt.
+- **PiP-Binge / Pop-out-Fenster (kaum noch Werbung wegklicken):** Lädt die nächste Folge im Hintergrund direkt ins selbe schwebende Bild-im-Bild- bzw. Pop-out-Fenster und startet automatisch — dadurch entfallen Seitenwechsel und lästige Pop-up-Klicks zwischen den Episoden fast komplett *(kein klassischer Netzwerk-Adblocker, ergänzt uBlock Origin aber ideal)*.
 - **Hoster- & Sprach-Merkfunktion:** Merkt sich z. B. VOE und Deutsch/Englisch/GerSub automatisch für alle folgenden Episoden.
 - **Schnell-Installation:** Fertige `.zip` (Chrome/Edge/Brave) oder `.xpi` (Firefox) unter [Releases](https://github.com/csiprivate/serienstream-autoplay-extension/releases/latest) herunterladen – kein Tampermonkey nötig.
 
